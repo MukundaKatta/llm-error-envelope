@@ -16,6 +16,8 @@ dev = ["pytest>=7", "ruff>=0.4"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/llm_error_envelope"]
+# Ship the PEP 561 marker so downstream type checkers honour the inline types.
+force-include = { "src/llm_error_envelope/py.typed" = "llm_error_envelope/py.typed" }
 
 [tool.ruff]
 line-length = 88

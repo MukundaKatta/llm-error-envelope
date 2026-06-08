@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
-from llm_error_envelope import (
+import os
+import sys
+
+# Make the suite runnable straight from a checkout with the stdlib runner
+# (``python3 -m unittest discover -s tests``) as well as via an editable
+# install + pytest. When the package is already importable this is a no-op.
+_SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
+
+from llm_error_envelope import (  # noqa: E402
     ErrorEnvelopeParser,
     ErrorType,
     LLMErrorEnvelope,
