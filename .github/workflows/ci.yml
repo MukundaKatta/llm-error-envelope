@@ -1,9 +1,30 @@
 name: CI
 on: [push, pull_request]
 jobs:
-  test:
+  # Run the test suite with the standard-library runner only. This keeps the
+  # library's "zero dependencies" promise honest: the package and its tests
+  # must work with nothing installed beyond CPython itself.
+  unittest:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run stdlib unittest suite (no install, no third-party deps)
+        run: python -m unittest discover -s tests -v
+      - name: Byte-compile all sources
+        run: python -m compileall src tests
+
+  # Full developer workflow: editable install, lint, and pytest.
+  lint-and-pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.12"]
     steps:
